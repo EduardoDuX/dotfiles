@@ -1,33 +1,41 @@
 return {
 	{
 		"williamboman/mason.nvim",
-		config = function()
-			require("mason").setup()
-		end,
+		opts = {},
 	},
 	{
 		"williamboman/mason-lspconfig.nvim",
 		dependencies = { "williamboman/mason.nvim" },
-		opts = { auto_install = true },
+		opts = {}, -- `automatic_enable = true` enables all Mason-installed servers
 	},
 	{
 		"neovim/nvim-lspconfig",
 		dependencies = { "hrsh7th/cmp-nvim-lsp" },
 		config = function()
-			local capabilities = require("cmp_nvim_lsp").default_capabilities()
+			vim.lsp.config("*", {
+				capabilities = require("cmp_nvim_lsp").default_capabilities(),
+			})
 
-			local servers = { "lua_ls", "bashls", "clangd", "rust_analyzer", "pyright" }
+			vim.api.nvim_create_autocmd("LspAttach", {
+				callback = function(args)
+					local buf = args.buf
+					local map = function(mode, lhs, fn, desc)
+						vim.keymap.set(mode, lhs, fn, { buffer = buf, desc = desc })
+					end
 
-			for _, server in ipairs(servers) do
-				vim.lsp.config(server, {
-					capabilities = capabilities,
-				})
-				vim.lsp.enable(server)
-			end
-
-			vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "LSP Hover" })
-			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "LSP Go to Definition" })
-			vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
+					map("n", "K", vim.lsp.buf.hover, "LSP Hover")
+					map("n", "gd", vim.lsp.buf.definition, "LSP Go to Definition")
+					map("n", "gD", vim.lsp.buf.declaration, "LSP Go to Declaration")
+					map("n", "gi", vim.lsp.buf.implementation, "LSP Go to Implementation")
+					map("n", "gr", vim.lsp.buf.references, "LSP References")
+					map("n", "gs", vim.lsp.buf.signature_help, "LSP Signature Help")
+					map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "LSP Code Action")
+					map("n", "<leader>cr", vim.lsp.buf.rename, "LSP Rename")
+					map("n", "<leader>e", vim.diagnostic.open_float, "Line Diagnostics")
+					map("n", "[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
+					map("n", "]d", vim.diagnostic.goto_next, "Next Diagnostic")
+				end,
+			})
 
 			vim.diagnostic.config({
 				-- Mostra a mensagem do warning/erro na própria linha do código

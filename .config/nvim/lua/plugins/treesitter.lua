@@ -3,24 +3,27 @@ return {
 	build = ":TSUpdate",
 	event = { "BufReadPre", "BufNewFile" },
 	config = function()
-		-- Usa pcall para evitar erros de inicialização caso o plugin ainda esteja sendo baixado
-		local status_ok, configs = pcall(require, "nvim-treesitter.configs")
-		if not status_ok then
-			return
-		end
+		-- On the `main` branch, setup only configures the install dir;
+		-- highlighting is enabled through Neovim's own `vim.treesitter.start`.
+		require("nvim-treesitter").setup({})
 
-		configs.setup({
-			-- Instalação síncrona/assíncrona
-			sync_install = false,
+		local parsers = require("nvim-treesitter.parsers")
 
-			-- Instala automaticamente parsers ausentes ao abrir arquivos
-			auto_install = true,
+		vim.api.nvim_create_autocmd("FileType", {
+			callback = function(args)
+				local lang = vim.treesitter.language.get_lang(args.match)
+				if not lang or not parsers[lang] then
+					return
+				end
 
-			-- Habilita o sistema de destaque (highlight)
-			highlight = {
-				enable = true,
-				additional_vim_regex_highlighting = false,
-			},
+				local ok = pcall(vim.treesitter.start, args.buf, lang)
+				if ok then
+					vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+					vim.wo[0][0].foldmethod = "expr"
+				else
+					require("nvim-treesitter.install").install({ lang })
+				end
+			end,
 		})
 	end,
 }

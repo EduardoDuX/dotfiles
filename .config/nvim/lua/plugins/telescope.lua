@@ -1,44 +1,71 @@
 return {
 	{
 		"nvim-telescope/telescope.nvim",
-		dependencies = { "nvim-lua/plenary.nvim" },
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			"nvim-telescope/telescope-ui-select.nvim",
+		},
+		cmd = "Telescope",
+		keys = {
+			{
+				"<leader>f",
+				function()
+					require("telescope.builtin").find_files({ hidden = true })
+				end,
+				desc = "Find files",
+			},
+			{
+				"<leader>g",
+				function()
+					require("telescope.builtin").live_grep()
+				end,
+				desc = "Live grep",
+			},
+			{
+				"<leader>G",
+				function()
+					require("telescope.builtin").grep_string({ search = vim.fn.expand("<cword>") })
+				end,
+				desc = "Grep word under cursor",
+			},
+			{
+				"<leader>G",
+				function()
+					require("telescope.builtin").grep_string()
+				end,
+				mode = "v",
+				desc = "Grep visual selection",
+			},
+			{
+				"<leader>b",
+				function()
+					require("telescope.builtin").buffers()
+				end,
+				desc = "Buffers",
+			},
+			{
+				"<leader>r",
+				function()
+					require("telescope.builtin").resume()
+				end,
+				desc = "Resume last search",
+			},
+			{
+				"<leader>d",
+				function()
+					require("telescope.builtin").diagnostics()
+				end,
+				desc = "Diagnostics",
+			},
+		},
 		config = function()
-			local builtin = require("telescope.builtin")
-			vim.keymap.set("n", "<leader>f", builtin.find_files, { desc = "Telescope find files" })
-			vim.keymap.set("n", "<leader>g", builtin.live_grep, {})
-			vim.keymap.set("n", "<leader>n", "<cmd>Neotree filesystem reveal right<CR>", {})
-		end,
-	},
-	{
-		"nvim-telescope/telescope-ui-select.nvim",
-		-- This is your opts table
-		config = function()
-			require("telescope").setup({
+			local telescope = require("telescope")
+			telescope.setup({
 				extensions = {
-					["ui-select"] = {
-						require("telescope.themes").get_dropdown({
-							-- even more opts
-						}),
-
-						-- pseudo code / specification for writing custom displays, like the one
-						-- for "codeactions"
-						-- specific_opts = {
-						--   [kind] = {
-						--     make_indexed = function(items) -> indexed_items, width,
-						--     make_displayer = function(widths) -> displayer
-						--     make_display = function(displayer) -> function(e)
-						--     make_ordinal = function(e) -> string
-						--   },
-						--   -- for example to disable the custom builtin "codeactions" display
-						--      do the following
-						--   codeactions = false,
-						-- }
-					},
+					["ui-select"] = require("telescope.themes").get_dropdown(),
 				},
 			})
-			-- To get ui-select loaded and working with telescope, you need to call
-			-- load_extension, somewhere after setup function:
-			require("telescope").load_extension("ui-select")
+			telescope.load_extension("ui-select")
 		end,
 	},
 }
